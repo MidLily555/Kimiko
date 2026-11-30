@@ -22,6 +22,8 @@ class Messages(Base):
   
   conversation_id: Mapped[int] = mapped_column(ForeignKey("conversations.id"), index=True)
 
+  username: Mapped[str] = mapped_column(String, nullable=True)
+
   role: Mapped[str] = mapped_column(String)
   content: Mapped[str | None] = mapped_column(String, nullable=True)
 

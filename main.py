@@ -9,7 +9,7 @@ from utils.embed_messages import command_not_found
 from services.openai_engine import KimikoOpenAI
 from database.connection import Base, engine
 from database.models import Conversations, Messages
-from database.db import save_message
+from database.db import save_message, get_channel_history
 
 Base.metadata.create_all(bind=engine)
 
@@ -74,10 +74,10 @@ class Bot(commands.Bot):
             message_ = message.content
 
             if len(message_.split()) > 1 and self.ai_available:
+                save_message(1, "user", message_.split(" ", 1)[1], message.author.name)
                 async with message.channel.typing():
-                    response = await kimiko_openai.ask_kimiko(message_.split(" ", 1)[1])
+                    response = await kimiko_openai.ask_kimiko(get_channel_history(1))
                 await message.channel.send(response)
-                save_message(1, "user", message_)
                 save_message(1, "assistant", response)
             else:
                 await message.channel.send(
