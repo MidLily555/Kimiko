@@ -77,7 +77,7 @@ class Bot(commands.Bot):
                 save_message(1, "user", message_.split(" ", 1)[1], message.author.name)
                 async with message.channel.typing():
                     response = await kimiko_openai.ask_kimiko(get_channel_history(1))
-                await message.channel.send(response)
+                await message.reply(response)
                 save_message(1, "assistant", response)
             else:
                 await message.channel.send(
