@@ -9,7 +9,6 @@ from utils.embed_messages import command_not_found
 from services.openai_engine import KimikoOpenAI
 from database.connection import Base, engine
 from database.models import Conversations, Messages
-from database.db import save_message, get_channel_history
 
 Base.metadata.create_all(bind=engine)
 
@@ -70,15 +69,18 @@ class Bot(commands.Bot):
         if message.author.bot:
             return
 
+        if message.reference:
+            replied = message.reference.resolved
+
+            if replied.author == bot.user and self.ai_available:
+                response = await kimiko_openai.ask_kimiko(message=message, reply=replied.content)
+                await message.reply(response)
+
         if self.user.mention in message.content:
             message_ = message.content
-
             if len(message_.split()) > 1 and self.ai_available:
-                save_message(message, "user", message_.split(" ", 1)[1], message.author.name)
-                async with message.channel.typing():
-                    response = await kimiko_openai.ask_kimiko(get_channel_history(1))
+                response = await kimiko_openai.ask_kimiko(message=message)
                 await message.reply(response)
-                save_message(message, "assistant", response)
             else:
                 await message.channel.send(
                     f"Hi, send `{PREFIX}help` for commands."

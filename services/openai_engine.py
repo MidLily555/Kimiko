@@ -1,6 +1,8 @@
 from openai import AsyncOpenAI, AuthenticationError
 
 from config import OPENAI_API_KEY, OPENAI_MODEL, INSTRUCTIONS
+from database.db import get_channel_history, save_message
+from utils.helpers import remove_command_prefix
 
 class KimikoOpenAI:
     def __init__(self):
@@ -19,10 +21,17 @@ class KimikoOpenAI:
             print("AI responses are not available: Incorrect OPENAI_API_KEY provided.")
             return False
 
-    async def ask_kimiko(self, message):
-        response = await self.client.responses.create(
-            model=OPENAI_MODEL,
-            instructions=INSTRUCTIONS,
-            input=message,
-        )
+    async def ask_kimiko(self, message, reply = ""):
+        message_ = message.content if reply else message.content.split(" ", 1)[1]
+        if reply != "": save_message(message, "assistant", reply)
+
+        user_message = save_message(message, "user", message_.strip(), message.author.name)
+        async with message.channel.typing():
+            response = await self.client.responses.create(
+                model=OPENAI_MODEL,
+                instructions=INSTRUCTIONS,
+                input=get_channel_history(user_message),
+            )
+            save_message(message, "assistant", response.output_text)
+
         return response.output_text
