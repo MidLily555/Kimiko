@@ -2,7 +2,6 @@ from openai import AsyncOpenAI, AuthenticationError
 
 from config import OPENAI_API_KEY, OPENAI_MODEL, INSTRUCTIONS
 from database.db import get_channel_history, save_message
-from utils.helpers import remove_command_prefix
 
 class KimikoOpenAI:
     def __init__(self):
@@ -15,7 +14,7 @@ class KimikoOpenAI:
             raise ValueError("OPENAI_MODEL not set on .env")
 
         try:
-            response = await AsyncOpenAI(api_key=OPENAI_API_KEY).responses.create(model=OPENAI_MODEL, input="Say: Working!")
+            await AsyncOpenAI(api_key=OPENAI_API_KEY).responses.create(model=OPENAI_MODEL, input="Say: Working!")
             return True
         except AuthenticationError:
             print("AI responses are not available: Incorrect OPENAI_API_KEY provided.")
