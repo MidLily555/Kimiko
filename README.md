@@ -17,7 +17,7 @@ Kimiko is a Discord bot developed with `discord.py` that offers various useful c
 
 ## AI Features
 
-Kimiko uses AI to respond to messages when you mention her and include a text prompt.
+Kimiko uses AI to respond to messages when you mention her or replies a message she sent and include a text prompt.
 Example: `@your_bot Hello world`
 
 ## Technologies Used
