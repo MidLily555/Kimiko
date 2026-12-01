@@ -74,11 +74,11 @@ class Bot(commands.Bot):
             message_ = message.content
 
             if len(message_.split()) > 1 and self.ai_available:
-                save_message(1, "user", message_.split(" ", 1)[1], message.author.name)
+                save_message(message, "user", message_.split(" ", 1)[1], message.author.name)
                 async with message.channel.typing():
                     response = await kimiko_openai.ask_kimiko(get_channel_history(1))
                 await message.reply(response)
-                save_message(1, "assistant", response)
+                save_message(message, "assistant", response)
             else:
                 await message.channel.send(
                     f"Hi, send `{PREFIX}help` for commands."
